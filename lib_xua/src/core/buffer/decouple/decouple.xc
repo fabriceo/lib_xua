@@ -190,7 +190,6 @@ static inline void SendSamples4(chanend c_mix_out)
     }
 }
 
-
 #pragma select handler
 #pragma unsafe arrays
 void handle_audio_request(chanend c_mix_out)

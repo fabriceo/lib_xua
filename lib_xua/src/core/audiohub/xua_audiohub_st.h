@@ -3,10 +3,14 @@
 
 #include "xua_commands.h"
 
+
+//static int transferTimeStamp;
+
 static inline void StartSampleTransfer(chanend ?c_aud, const unsigned underflowWord)
 {
     if(XUA_USB_EN)
     {
+        //asm volatile("gettime %0":"=r"(transferTimeStamp));
         outuint(c_aud, underflowWord);
     }
 }
@@ -16,6 +20,7 @@ static inline void StartSampleTransfer(chanend ?c_aud, const unsigned underflowW
 #pragma select handler
 static inline void CompleteSampleTransferUsbChans(chanend ?c_aud, const int readBuffNo, unsigned &command)
 {
+    
     /* Check for sample freq change (or other command) or new samples from mixer*/
     if(testct(c_aud))
     {
@@ -55,8 +60,8 @@ static inline void CompleteSampleTransferUsbChans(chanend ?c_aud, const int read
 #else
         inuint(c_aud);
 #endif
-        /* Run user code */
-        UserBufferManagement(samplesOut, samplesIn[readBuffNo]);
+
+    UserBufferManagement(samplesOut, samplesIn[readBuffNo]);
 
 #if NUM_USB_CHAN_IN > 0
 #pragma loop unroll
@@ -66,7 +71,15 @@ static inline void CompleteSampleTransferUsbChans(chanend ?c_aud, const int read
         }
 #endif
     }
-
+#if 0
+    int newtime; 
+    asm volatile("gettime %0":"=r"(newtime));
+    newtime -= transferTimeStamp;
+#if defined( XUA_AUDIOHUB_TIMING ) && (XUA_AUDIOHUB_TIMING==1)
+    xua_transfer_time = newtime;
+    if (xua_transfer_time > xua_transfer_max) xua_transfer_max = xua_transfer_time;
+#endif
+#endif
     command = XUA_AUDCTL_NO_COMMAND;
 }
 

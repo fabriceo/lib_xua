@@ -293,6 +293,8 @@ unsigned static AudioHub_MainLoop(chanend ?c_aud, chanend ?c_spd_out
     {
         unsigned syncError = 0;
         unsigned frameCount = 0;
+//XUA_FABRICEO_H_
+        XUA_TIMING_RESET();
 
         if ((I2S_CHANS_DAC > 0 || I2S_CHANS_ADC > 0))
         {
@@ -303,8 +305,7 @@ unsigned static AudioHub_MainLoop(chanend ?c_aud, chanend ?c_spd_out
             InitPorts_master(p_lrclk, p_bclk, p_i2s_dac, p_i2s_adc);
 #endif
         }
-//XUA_FABRICEO_H_
-        XUA_TIMING_RESET();
+
 
         /* Note we always expect syncError to be 0 when we are master */
         while(!syncError)
@@ -336,12 +337,14 @@ unsigned static AudioHub_MainLoop(chanend ?c_aud, chanend ?c_spd_out
 #endif
 
 #if (I2S_CHANS_ADC != 0)
+
 #if (AUD_TO_USB_RATIO > 1)
                 if (0 == audioToUsbRatioCounter)
                 {
                     memset(&i2sInDs3Sum, 0, sizeof i2sInDs3Sum);
                 }
 #endif /* (AUD_TO_USB_RATIO > 1) */
+
                 /* Input previous L sample into L in buffer */
                 index = 0;
                 /* First input (i.e. frameCount == 0) we read last ADC channel of previous frame.. */
@@ -398,9 +401,6 @@ unsigned static AudioHub_MainLoop(chanend ?c_aud, chanend ?c_spd_out
 #endif //(I2S_CHANS_ADC != 0)
 
 #if (I2S_CHANS_ADC != 0 || I2S_CHANS_DAC != 0)
-//XUA_FABRICEO_H_
-                XUA_DSP_TRIGGER_LEFT();
-
                 syncError += HandleSampleClock(frameCount, p_lrclk);
 #endif
 
@@ -443,6 +443,9 @@ unsigned static AudioHub_MainLoop(chanend ?c_aud, chanend ?c_spd_out
                 }
 
 #endif // (I2S_CHANS_DAC != 0)
+//XUA_FABRICEO_H_
+                //time stamp is predictibe and stable here after i2s acqusition and sending i2s
+                XUA_DSP_TRIGGER_LEFT();
 
             if(frameCount == 0)
             {
@@ -477,6 +480,8 @@ unsigned static AudioHub_MainLoop(chanend ?c_aud, chanend ?c_spd_out
 #endif
 #if (XUA_SPDIF_TX_EN) && (NUM_USB_CHAN_OUT > 0)
 //XUA_FABRICEO_H_
+#if 0
+                //always send at 192k to spdif task
                 if (spdifFreqCount==0) {
                     outuint(c_spd_out, samplesOut[SPDIF_TX_INDEX]);  /* Forward samples to S/PDIF Tx thread */
                     outuint(c_spd_out, samplesOut[SPDIF_TX_INDEX + 1]);
@@ -485,6 +490,13 @@ unsigned static AudioHub_MainLoop(chanend ?c_aud, chanend ?c_spd_out
                     if (spdifFreqCount==0) spdifFreqCount=spdifDivider;
                     spdifFreqCount--;
                 }
+#else
+                //do not send anything to spdif task if >= 352k
+                if (spdifDivider == 0) {
+                    outuint(c_spd_out, samplesOut[SPDIF_TX_INDEX]);  /* Forward samples to S/PDIF Tx thread */
+                    outuint(c_spd_out, samplesOut[SPDIF_TX_INDEX + 1]);
+                }
+#endif
 #endif
 
 #if (XUA_NUM_PDM_MICS > 0)
@@ -664,8 +676,8 @@ unsigned static AudioHub_MainLoop(chanend ?c_aud, chanend ?c_spd_out
 //XUA_FABRICEO_H_
         if (syncError) {
             lrclkError ++;
-            debug_printf("lrclkError %d\n",lrclkError);
-            unsigned measure = measureMclk( 10, 0); //10ms max
+            //debug_printf("lrclkError %d\n",lrclkError);
+            //unsigned measure = measureMclk( 10, 0); //10ms max
         } 
     }
     return 0;
