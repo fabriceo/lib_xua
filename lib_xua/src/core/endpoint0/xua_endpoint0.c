@@ -668,7 +668,10 @@ void XUA_Endpoint0_loop(XUD_Result_t result, USB_SetupPacket_t sp, chanend c_ep0
                                         /* Handshake */
                                         chkct(c_aud_ctl, XS1_CT_END);
 
-                                        UserAudioStreamState(g_curStreamAlt_In > 0, g_curStreamAlt_Out > 0);
+//                                        UserAudioStreamState(g_curStreamAlt_In > 0, g_curStreamAlt_Out > 0);
+//XUA_FABRICEO_H
+                                        UserAudioStreamState((g_curStreamAlt_In>0) ? ((g_curUsbSpeed == XUD_SPEED_HS)? g_chanCount_In_HS[g_curStreamAlt_In-1]   : NUM_USB_CHAN_IN_FS)  : 0, 
+                                                             (g_curStreamAlt_Out>0)? ((g_curUsbSpeed == XUD_SPEED_HS)? g_chanCount_Out_HS[g_curStreamAlt_Out-1] : NUM_USB_CHAN_OUT_FS) : 0);
                                     } /* (g_curStreamAlt_Out != newStreamAlt_Out) */
                             } /* (newStreamAlt_Out <= OUTPUT_FORMAT_COUNT) */
                             break;
@@ -714,8 +717,10 @@ void XUA_Endpoint0_loop(XUD_Result_t result, USB_SetupPacket_t sp, chanend c_ep0
                                         }
                                         /* Wait for handshake */
                                         chkct(c_aud_ctl, XS1_CT_END);
-
-                                        UserAudioStreamState(g_curStreamAlt_In > 0, g_curStreamAlt_Out > 0);
+//XUA_FABRICEO_H
+//                                        UserAudioStreamState(g_curStreamAlt_In > 0, g_curStreamAlt_Out > 0);
+                                        UserAudioStreamState((g_curStreamAlt_In>0) ? ((g_curUsbSpeed == XUD_SPEED_HS)? g_chanCount_In_HS[g_curStreamAlt_In-1]   : NUM_USB_CHAN_IN_FS)  : 0, 
+                                                             (g_curStreamAlt_Out>0)? ((g_curUsbSpeed == XUD_SPEED_HS)? g_chanCount_Out_HS[g_curStreamAlt_Out-1] : NUM_USB_CHAN_OUT_FS) : 0);
                                     } /* (g_curStreamAlt_In != newStreamAlt_Out) */
                                 } /* (newStreamAlt_In <= INPUT_FORMAT_COUNT) */
                             break;
@@ -1284,7 +1289,10 @@ void XUA_Endpoint0_loop(XUD_Result_t result, USB_SetupPacket_t sp, chanend c_ep0
 
                 /* If audio interfaces still active call user call back */
                 if(g_curStreamAlt_Out || g_curStreamAlt_In)
-                    UserAudioStreamState(g_curStreamAlt_Out > 0, g_curStreamAlt_In > 0);
+//XUA_FABRICEO_H
+//                    UserAudioStreamState(g_curStreamAlt_Out > 0, g_curStreamAlt_In > 0);
+                    UserAudioStreamState((g_curStreamAlt_In>0) ? ((g_curUsbSpeed == XUD_SPEED_HS)? g_chanCount_In_HS[g_curStreamAlt_In-1]   : NUM_USB_CHAN_IN_FS)  : 0, 
+                                         (g_curStreamAlt_Out>0)? ((g_curUsbSpeed == XUD_SPEED_HS)? g_chanCount_Out_HS[g_curStreamAlt_Out-1] : NUM_USB_CHAN_OUT_FS) : 0);
 
                 /* Device moving from SUSPENDED to CONFIGURED state - call user call back */
                 if(g_currentConfig == 1)
