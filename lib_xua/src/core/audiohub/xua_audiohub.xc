@@ -444,7 +444,7 @@ unsigned static AudioHub_MainLoop(chanend ?c_aud, chanend ?c_spd_out
 
 #endif // (I2S_CHANS_DAC != 0)
 //XUA_FABRICEO_H_
-                //time stamp is predictibe and stable here after i2s acqusition and sending i2s
+                //time stamp is predictibe and stable here after i2s acqusition and sending i2s output
                 XUA_DSP_TRIGGER_LEFT();
 
             if(frameCount == 0)

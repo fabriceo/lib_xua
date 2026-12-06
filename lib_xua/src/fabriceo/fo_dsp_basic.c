@@ -117,8 +117,9 @@ unsigned long long xua_dsp_trigger_() {
         if ((xua_dsp_head.runlast._64 = xua_dsp_head.running._64)) { 
             return xua_dsp_head.runlast._64; }
         if ((xua_dsp_head.running._64 = xua_dsp_head.runable._64)) {
-            //trigger all tasks registered against our synchronizer
+            //trigger all tasks registered against our synchronizer if at least one is runnable
             asm volatile("msync res[%0]"::"r"(sync));
+            //set formal timestamp
             xua_dsp_timestart = time;
         }
     }
