@@ -694,7 +694,7 @@ static void receive_command(unsigned command,
     if(command == XUA_AUDCTL_SET_SAMPLE_FREQ)
     {
         curSamFreq = inuint(c_aud) * AUD_TO_USB_RATIO;
-        debug_printf("receive_command set sr: %d\n", curSamFreq);
+        debug_printf("receive_command set sr: %d %x\n", curSamFreq,curSamFreq);
     }
     else if(command == XUA_AUD_SET_AUDIO_START)
     {
